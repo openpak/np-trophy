@@ -7,7 +7,7 @@ jobs:
     runs-on: ubuntu-24.04
     services:
       postgres:
-        image: postgres:17-alpine
+        image: postgres:17-alpine@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67
         env:
           POSTGRES_PASSWORD: test-only
           POSTGRES_DB: np_trophy_test
@@ -18,8 +18,8 @@ jobs:
     env:
       NP_TROPHY_TEST_DATABASE_URL: postgres://postgres:test-only@127.0.0.1:5432/np_trophy_test?sslmode=disable
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-go@v6
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
         with:
           go-version-file: go.mod
       - run: go test -mod=vendor ./...
