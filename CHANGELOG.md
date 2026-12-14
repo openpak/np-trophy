@@ -1,5 +1,9 @@
 # Changelog: np-trophy
 
+## v0.3.3 — 2026-12-14
+
+- Handle termination during service restarts. Allow active requests up to six seconds to finish. Long-lived connections can close at the deadline.
+
 ## v0.3.1 — 2026-11-03
 
 - Every request logs one stderr line, `http <method> <path> -> <status> <duration>ms` (np-common v0.1.2 `httplog`,

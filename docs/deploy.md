@@ -26,3 +26,9 @@ and [wire provenance](provenance.md). AGPL-3.0-only.
 None here. Unlocks are stored by the achievements service; this server needs it reachable for the
 native sync and the private read (a failed call answers 500 and the native routes report
 maintenance). The earlier `np_trophy` database is retired (it held no rows when trophies moved).
+
+## Process termination
+
+Send `SIGTERM` or `SIGINT` and allow at least ten seconds before forcing a stop.
+Allow active requests up to six seconds to finish. Long-lived connections can close at the deadline.
+Check the service logs before retrying interrupted writes.

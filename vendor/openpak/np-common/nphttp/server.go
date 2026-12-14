@@ -72,14 +72,24 @@ func Run(ctx context.Context, h http.Handler, addr, tlsAddr string, front *tlsfr
 			err = nil
 		}
 	}
-	shutdown, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	shutdown, cancel := context.WithTimeout(context.Background(), 6*time.Second)
 	defer cancel()
-	for _, s := range servers {
-		if e := s.Shutdown(shutdown); e != nil {
-			s.Close()
-			if err == nil {
-				err = e
+	drained := make(chan error, len(servers))
+	for _, srv := range servers {
+		go func(s *http.Server) {
+			e := s.Shutdown(shutdown)
+			if e != nil {
+				_ = s.Close()
+				if errors.Is(e, context.DeadlineExceeded) {
+					e = nil
+				}
 			}
+			drained <- e
+		}(srv)
+	}
+	for range servers {
+		if e := <-drained; err == nil {
+			err = e
 		}
 	}
 	return err

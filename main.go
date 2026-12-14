@@ -88,15 +88,24 @@ func run() error {
 	defer ln.Close()
 	privateErr := make(chan error, 1)
 	go func() { privateErr <- private.Serve(ln); stop() }()
+	drained := make(chan error, 1)
+	go func() {
+		<-ctx.Done()
+		shutdown, cancel := context.WithTimeout(context.Background(), 6*time.Second)
+		defer cancel()
+		e := private.Shutdown(shutdown)
+		if e != nil {
+			_ = private.Close()
+			if errors.Is(e, context.DeadlineExceeded) {
+				e = nil
+			}
+		}
+		drained <- e
+	}()
 	err = nphttp.Run(ctx, mux, nphttp.Env("NP_HTTP_ADDR", ":8531"), os.Getenv("NP_TLS_ADDR"), front)
 	stop()
-	shutdown, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-	defer cancel()
-	if e := private.Shutdown(shutdown); e != nil {
-		private.Close()
-		if err == nil {
-			err = e
-		}
+	if e := <-drained; err == nil {
+		err = e
 	}
 	e := <-privateErr
 	if err == nil && !errors.Is(e, http.ErrServerClosed) {
